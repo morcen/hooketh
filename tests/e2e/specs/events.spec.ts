@@ -10,11 +10,11 @@ test.describe('Events', () => {
 
     test('renders events page heading and create button', async ({ page }) => {
         await expect(page.getByRole('heading', { name: /manage events/i })).toBeVisible()
-        await expect(page.getByRole('button', { name: /create event/i })).toBeVisible()
+        await expect(page.getByRole('banner').getByRole('button', { name: /create event/i })).toBeVisible()
     })
 
     test('opens create event modal', async ({ page }) => {
-        await page.getByRole('button', { name: /create event/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /create event/i }).click()
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
         await expect(dialog.getByRole('heading', { name: /create new event/i })).toBeVisible()
@@ -26,14 +26,14 @@ test.describe('Events', () => {
     })
 
     test('closes modal on cancel', async ({ page }) => {
-        await page.getByRole('button', { name: /create event/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /create event/i }).click()
         await expect(page.getByRole('dialog')).toBeVisible()
         await page.getByRole('button', { name: /cancel/i }).click()
         await expect(page.getByRole('dialog')).not.toBeVisible()
     })
 
     test('creates a new event', async ({ page }) => {
-        await page.getByRole('button', { name: /create event/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /create event/i }).click()
 
         await page.fill('#name', EVENT_NAME)
         await page.fill('#event_type', EVENT_TYPE)
@@ -45,7 +45,7 @@ test.describe('Events', () => {
     })
 
     test('rejects invalid JSON payload in the create modal instead of silently discarding it', async ({ page }) => {
-        await page.getByRole('button', { name: /create event/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /create event/i }).click()
 
         const createButton = page.getByRole('button', { name: /^create$/i })
         await expect(createButton).toBeEnabled()

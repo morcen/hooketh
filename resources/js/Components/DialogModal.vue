@@ -31,9 +31,9 @@ const close = () => {
         @close="close"
     >
         <div class="px-6 py-4">
-            <div class="text-lg font-medium text-gray-900 dark:text-white">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-white">
                 <slot name="title" />
-            </div>
+            </h2>
 
             <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
                 <slot name="content" />

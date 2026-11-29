@@ -9,12 +9,12 @@ test.describe('Endpoints', () => {
     })
 
     test('renders endpoints page heading', async ({ page }) => {
-        await expect(page.getByRole('heading', { name: /endpoints/i })).toBeVisible()
-        await expect(page.getByRole('button', { name: /add endpoint/i })).toBeVisible()
+        await expect(page.getByRole('banner').getByRole('heading', { name: /endpoints/i })).toBeVisible()
+        await expect(page.getByRole('banner').getByRole('button', { name: /add endpoint/i })).toBeVisible()
     })
 
     test('opens create modal', async ({ page }) => {
-        await page.getByRole('button', { name: /add endpoint/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /add endpoint/i }).click()
         await expect(page.getByRole('dialog')).toBeVisible()
         await expect(page.getByRole('heading', { name: /create endpoint/i })).toBeVisible()
         await expect(page.locator('#name')).toBeVisible()
@@ -23,14 +23,14 @@ test.describe('Endpoints', () => {
     })
 
     test('closes modal on cancel', async ({ page }) => {
-        await page.getByRole('button', { name: /add endpoint/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /add endpoint/i }).click()
         await expect(page.getByRole('dialog')).toBeVisible()
         await page.getByRole('button', { name: /cancel/i }).click()
         await expect(page.getByRole('dialog')).not.toBeVisible()
     })
 
     test('shows validation error for missing required fields', async ({ page }) => {
-        await page.getByRole('button', { name: /add endpoint/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /add endpoint/i }).click()
         await page.getByRole('button', { name: /create endpoint/i }).click()
 
         // Browser native validation or server-side error
@@ -40,7 +40,7 @@ test.describe('Endpoints', () => {
     })
 
     test('creates a new endpoint and shows one-time secret', async ({ page }) => {
-        await page.getByRole('button', { name: /add endpoint/i }).click()
+        await page.getByRole('banner').getByRole('button', { name: /add endpoint/i }).click()
 
         await page.fill('#name', ENDPOINT_NAME)
         await page.fill('#url', ENDPOINT_URL)
