@@ -80,7 +80,8 @@ test.describe('Endpoints', () => {
         // Open dropdown for that endpoint and click Edit
         const card = page.locator('article').filter({ hasText: ENDPOINT_NAME })
         await card.locator('button[class*="rounded-md p-2"]').click()
-        await page.getByRole('menuitem', { name: /^edit$/i }).click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /^edit$/i }).click()
 
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
@@ -97,7 +98,8 @@ test.describe('Endpoints', () => {
         const updatedName = ENDPOINT_NAME + ' (updated)'
         const card = page.locator('article').filter({ hasText: updatedName })
         await card.locator('button[class*="rounded-md p-2"]').click()
-        await page.getByRole('menuitem', { name: /deactivate|activate/i }).click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /deactivate|activate/i }).click()
 
         // Badge changes
         await page.waitForLoadState('networkidle')
@@ -117,7 +119,8 @@ test.describe('Endpoints', () => {
         const updatedName = ENDPOINT_NAME + ' (updated)'
         const card = page.locator('article').filter({ hasText: updatedName })
         await card.locator('button[class*="rounded-md p-2"]').click()
-        await page.getByRole('menuitem', { name: /^edit$/i }).click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /^edit$/i }).click()
 
         const dialog = page.getByRole('dialog')
         await expect(dialog.getByText(/secret configured/i)).toBeVisible()
@@ -137,7 +140,8 @@ test.describe('Endpoints', () => {
         await card.locator('button[class*="rounded-md p-2"]').click()
 
         page.once('dialog', d => d.accept())
-        await page.getByRole('menuitem', { name: /delete/i }).click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /delete/i }).click()
 
         await page.waitForLoadState('networkidle')
         await expect(page.getByText(updatedName)).not.toBeVisible({ timeout: 8_000 })
