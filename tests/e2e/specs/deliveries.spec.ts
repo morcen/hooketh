@@ -14,7 +14,9 @@ test.describe('Deliveries', () => {
     test('shows stat cards', async ({ page }) => {
         await expect(page.getByText('Total')).toBeVisible()
         await expect(page.getByText('Successful')).toBeVisible()
-        await expect(page.getByText('Failed')).toBeVisible()
+        // "Failed" also matches the "Retry Failed" button and the status
+        // filter's "Failed" option, so scope to the stat card's paragraph.
+        await expect(page.getByRole('paragraph').filter({ hasText: 'Failed' })).toBeVisible()
         await expect(page.getByText('Pending/Retrying')).toBeVisible()
     })
 

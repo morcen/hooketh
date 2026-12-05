@@ -66,9 +66,11 @@ test.describe('Events', () => {
 
     test('searches events by name', async ({ page }) => {
         await page.fill('input[placeholder*="Search"]', EVENT_NAME)
+        await page.keyboard.press('Enter')
         await expect(page.getByText(EVENT_NAME)).toBeVisible({ timeout: 8_000 })
 
         await page.fill('input[placeholder*="Search"]', 'xxxxxxxxxnotexistxxx')
+        await page.keyboard.press('Enter')
         await expect(page.getByText(/no events found/i)).toBeVisible({ timeout: 5_000 })
     })
 
@@ -84,7 +86,11 @@ test.describe('Events', () => {
 
     test('opens edit page for an event', async ({ page }) => {
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
 
         await page.getByRole('link', { name: /edit event/i }).click()
         await expect(page).toHaveURL(/events\/\d+\/edit/)
@@ -93,7 +99,11 @@ test.describe('Events', () => {
     test('edit page shows event fields', async ({ page }) => {
         await page.goto('/events')
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
         await page.getByRole('link', { name: /edit event/i }).click()
 
         await expect(page.locator('#name')).toHaveValue(EVENT_NAME)
@@ -103,11 +113,17 @@ test.describe('Events', () => {
     test('updates an event from the edit page', async ({ page }) => {
         await page.goto('/events')
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
         await page.getByRole('link', { name: /edit event/i }).click()
 
         await page.fill('#description', 'Updated by E2E test')
-        await page.getByRole('button', { name: /save|update/i }).click()
+        // Not /save|update/i: the page also has a separate "Save Endpoint
+        // Subscriptions" button, which that regex also matches.
+        await page.getByRole('button', { name: /update event/i }).click()
 
         await expect(page).toHaveURL(/events/, { timeout: 10_000 })
     })
@@ -115,10 +131,16 @@ test.describe('Events', () => {
     test('rejects invalid JSON payload edits instead of silently discarding them', async ({ page }) => {
         await page.goto('/events')
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
         await page.getByRole('link', { name: /edit event/i }).click()
 
-        const updateButton = page.getByRole('button', { name: /save|update/i })
+        // Not /save|update/i: the page also has a separate "Save Endpoint
+        // Subscriptions" button, which that regex also matches.
+        const updateButton = page.getByRole('button', { name: /update event/i })
         await expect(updateButton).toBeEnabled()
 
         // Break the JSON - the Update button must disable and an error must appear,
@@ -137,8 +159,13 @@ test.describe('Events', () => {
 
     test('opens manage endpoints modal', async ({ page }) => {
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
-        await page.getByRole('menuitem', { name: /manage endpoints/i }).click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /manage endpoints/i }).click()
 
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
@@ -148,8 +175,13 @@ test.describe('Events', () => {
 
     test('opens trigger event modal with prefilled payload', async ({ page }) => {
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
-        await page.getByRole('menuitem', { name: /trigger event/i }).click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /trigger event/i }).click()
 
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
@@ -160,8 +192,13 @@ test.describe('Events', () => {
 
     test('duplicates an event', async ({ page }) => {
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
-        await page.getByRole('menuitem', { name: /duplicate/i }).click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /duplicate/i }).click()
 
         const dialog = page.getByRole('dialog')
         await expect(dialog).toBeVisible()
@@ -171,18 +208,28 @@ test.describe('Events', () => {
 
     test('navigates to deliveries filtered by event', async ({ page }) => {
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
-        await page.getByRole('menuitem', { name: /view deliveries/i }).click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /view deliveries/i }).click()
 
         await expect(page).toHaveURL(/deliveries/)
     })
 
     test('deletes an event after confirmation', async ({ page }) => {
         const eventCard = page.locator('.bg-white').filter({ hasText: EVENT_NAME }).first()
-        await eventCard.locator('button').filter({ hasText: '' }).last().click()
+        // The kebab menu trigger is the first <button> in the card; "Edit
+        // Event" renders as a link, but the other menu items render as
+        // <button>s further down in DOM order, so .last() hits a hidden
+        // menu item instead of opening the menu.
+        await eventCard.locator('button').first().click()
 
         page.once('dialog', d => d.accept())
-        await page.getByRole('menuitem', { name: /delete/i }).click()
+        // The menu items are plain buttons with no ARIA menuitem role.
+        await page.getByRole('button', { name: /delete/i }).click()
 
         await page.waitForLoadState('networkidle')
         await expect(page.getByText(EVENT_NAME)).not.toBeVisible({ timeout: 8_000 })

@@ -7,10 +7,13 @@ test.describe('Dashboard', () => {
 
     test('renders dashboard heading and stats', async ({ page }) => {
         await expect(page.getByRole('heading', { name: /webhook dashboard/i })).toBeVisible()
-        await expect(page.getByText('Endpoints')).toBeVisible()
-        await expect(page.getByText('Events')).toBeVisible()
-        await expect(page.getByText('Deliveries')).toBeVisible()
-        await expect(page.getByText('Success rate')).toBeVisible()
+        const main = page.getByRole('main')
+        // Scoped to main: "Endpoints"/"Events"/"Deliveries" also appear in the
+        // nav links, so an unscoped getByText() is a strict-mode violation.
+        await expect(main.getByText('Endpoints', { exact: true })).toBeVisible()
+        await expect(main.getByText('Events', { exact: true })).toBeVisible()
+        await expect(main.getByText('Deliveries', { exact: true })).toBeVisible()
+        await expect(main.getByText('Success rate')).toBeVisible()
     })
 
     test('shows setup checklist', async ({ page }) => {
